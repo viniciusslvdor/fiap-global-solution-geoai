@@ -28,7 +28,7 @@ class LandUseClassifier:
     def _load_model(self) -> tf.keras.Model:
         if self._model is None:
             if not self.model_path.exists():
-                raise FileNotFoundError(f"Modelo nao encontrado em {self.model_path}")
+                raise FileNotFoundError(f"Model not found at {self.model_path}")
             self._model = tf.keras.models.load_model(self.model_path)
         return self._model
 
@@ -48,7 +48,7 @@ class LandUseClassifier:
         elif array.ndim == 3 and array.shape[0] in (3, 4, 13) and array.shape[-1] not in (3, 4, 13):
             array = np.transpose(array, (1, 2, 0))
         elif array.ndim != 3:
-            raise ValueError(f"Formato TIFF nao suportado: {array.shape}")
+            raise ValueError(f"Unsupported TIFF format: {array.shape}")
 
         channels = array.shape[-1]
         if channels >= 13:
@@ -58,7 +58,7 @@ class LandUseClassifier:
         elif channels == 1:
             array = np.repeat(array, 3, axis=-1)
         elif channels != 3:
-            raise ValueError(f"Numero de canais nao suportado: {channels}")
+            raise ValueError(f"Unsupported number of channels: {channels}")
 
         array = self._normalize_to_255(array)
         return array

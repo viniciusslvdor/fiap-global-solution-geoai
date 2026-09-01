@@ -8,97 +8,94 @@
 
 # Global Solution 2 - Geospatial ML API
 
-## Grupo de Desenvolvimento
+## Development Group
 
-## Integrantes:
-- Vinicius Salvador RM567159
+## Members:
+- Vinicius Salvador
 
-### Tutor(a)
+### Tutor
 - Sabrina Otoni
 
-## Professores:
-### Coordenador(a)
+### Coordinator
 - André Godoi Chiovato
 
+## Description
 
-## Descrição
+This project implements a proof of concept for AI applied to geospatial data, using Machine Learning models for two scenarios:
 
-Este projeto implementa uma POC de IA aplicada a dados geoespaciais, mais precisamente modelos de Machine Learning, para dois cenários:
+1. Automatic land use classification from satellite images (EuroSAT).
+2. Automatic ship detection in orbital images (Airbus Ship Detection with YOLOv8).
 
-1. Classificação automática de uso do solo com imagens de satélite (EuroSAT).
-2. Detecção automática de navios em imagens orbitais (Airbus Ship Detection com YOLOv8).
+The solution supports decision making in real problems of the space economy, environmental monitoring and maritime surveillance. Model training happens in standalone notebooks, and the trained artifacts are served through a FastAPI service with a Streamlit interface on top for uploading images and inspecting results.
 
-A solução foi desenvolvida para apoiar a tomada de decisão em problemas reais de economia espacial, monitoramento ambiental e monitoramento marítimo.
+## Application Screenshots
 
-## Imagens da Aplicação
-
-### Detecção de navios
-
-<p align="center">
-	<img src="assets/ship_detection_0.jpg" alt="Predição de navios" width="80%" />
-</p>
-
-### Exemplo de predição de multiplos cenários
+### Ship detection
 
 <p align="center">
-	<img src="assets/val_batch0_pred.jpg" alt="Predição de navios com bounding boxes" width="80%" />
+	<img src="assets/ship_detection_0.jpg" alt="Ship detection prediction" width="80%" />
 </p>
 
-### Resultados de treinamento do detector
+### Multiple scenario prediction example
 
 <p align="center">
-	<img src="assets/results.png" alt="Curvas de treinamento do YOLOv8" width="80%" />
+	<img src="assets/val_batch0_pred.jpg" alt="Ship detection prediction with bounding boxes" width="80%" />
 </p>
 
+### Detector training results
 
-## Visão Geral da Arquitetura
+<p align="center">
+	<img src="assets/results.png" alt="YOLOv8 training curves" width="80%" />
+</p>
 
-Arquitetura em camadas:
+## Architecture Overview
 
-1. Treinamento de modelos (Notebooks):
-	 - `notebooks/eurosat_solo_classification.ipynb`
+The project is organized in layers:
+
+1. Model training (notebooks):
+	 - `notebooks/eurosat_land_use_classification.ipynb`
 	 - `notebooks/spaceship_vision_ship_detection.ipynb`
-2. Camada de serviços de ML (API):
+2. ML service layer (API):
 	 - `src/app/ml/classifiers/land_use.py`
 	 - `src/app/ml/detectors/ship_detector.py`
 	 - `src/app/ml/registry.py`
-3. Camada de API (FastAPI):
-	 - roteamento versionado em `src/app/api/v1`
-4. Persistência:
-	 - SQLite em `solo_predictions.db`
+3. API layer (FastAPI):
+	 - versioned routing under `src/app/api/v1`
+4. Persistence:
+	 - SQLite in `predictions.db`
 5. Interface:
-	 - Streamlit em `streamlit_app/app.py`
+	 - Streamlit in `streamlit_app/app.py`
 
-Fluxo resumido:
+Summarized flow:
 
-1. Usuário envia a imagem no Streamlit.
-2. Streamlit chama endpoint da FastAPI.
-3. Serviço de inferência executa o modelo registrado.
-4. API retorna resultado (classe ou bounding boxes).
-5. Resultado e metadados são salvos em SQLite.
+1. The user uploads an image in Streamlit.
+2. Streamlit calls the FastAPI endpoint.
+3. The inference service runs the registered model.
+4. The API returns the result (class or bounding boxes).
+5. The result and metadata are saved to SQLite.
 
-## Exemplo de Uso
+## Usage Example
 
-### 1) Classificação de uso do solo
+### 1) Land use classification
 
-1. Acesse a aba `Uso do solo` no Streamlit.
-2. Envie uma imagem (`.tif`, `.jpg`, `.png`, etc.).
-3. Receba:
-	 - classe prevista
-	 - confiança
-	 - distribuição de probabilidades
+1. Open the `Land Use` tab in Streamlit.
+2. Upload an image (`.tif`, `.jpg`, `.png`, etc.).
+3. Receive:
+	 - predicted class
+	 - confidence
+	 - probability distribution
 
-### 2) Detecção de navios
+### 2) Ship detection
 
-1. Acesse a aba `Navios` no Streamlit.
-2. Envie uma imagem orbital.
-3. Receba:
-	 - quantidade de navios detectados
-	 - alerta de concentração
-	 - imagem anotada com bounding boxes
-	 - tabela com as detecções
+1. Open the `Ships` tab in Streamlit.
+2. Upload an orbital image.
+3. Receive:
+	 - number of ships detected
+	 - concentration alert
+	 - annotated image with bounding boxes
+	 - table with the detections
 
-## Stack Tecnologias
+## Tech Stack
 
 - Python 3.11
 - TensorFlow / Keras
@@ -107,9 +104,9 @@ Fluxo resumido:
 - Streamlit
 - SQLite
 - Pandas / NumPy / Matplotlib / OpenCV
-- Kaggle API / KaggleHub (download de dataset)
+- Kaggle API / KaggleHub (dataset download)
 
-## Estrutura de Pastas
+## Folder Structure
 
 ```text
 global-solution-2/
@@ -117,11 +114,11 @@ global-solution-2/
 		EuroSAT_MS/
 		airbus_ship_detection/
 	models/
-		solo_eurosat.keras
+		land_use_eurosat.keras
 		ship_detector/
 			.../weights/best.pt
 	notebooks/
-		eurosat_solo_classification.ipynb
+		eurosat_land_use_classification.ipynb
 		spaceship_vision_ship_detection.ipynb
 	src/
 		app/
@@ -137,58 +134,58 @@ global-solution-2/
 	README.md
 ```
 
-## Instalação e Configuração
+## How to Run the Code
 
-### 1) Instalar dependências
+### 1) Install dependencies
 
 ```bash
 poetry install
 ```
 
-### 2) Garantir PyTorch com CUDA
+### 2) Ensure PyTorch has CUDA support
 
-Para inferência/treino com GPU NVIDIA no Windows:
+For GPU inference and training with an NVIDIA card on Windows:
 
 ```powershell
 poetry run pip uninstall -y torch torchvision
 poetry run pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
 ```
 
-### 3) Subir API
+### 3) Start the API
 
 ```powershell
 $env:PYTHONPATH="src"
 poetry run uvicorn app.main:app --reload
 ```
 
-### 4) Subir Streamlit
+### 4) Start Streamlit
 
-Em outro terminal:
+In another terminal:
 
 ```powershell
 poetry run streamlit run streamlit_app/app.py
 ```
 
-### 5) Dataset Airbus (opcional via API)
+### 5) Airbus dataset (optional, via API)
 
-Se for baixar pelo Kaggle, configure `kaggle.json` na raiz do projeto ou em `%USERPROFILE%/.kaggle/`.
+To download it from Kaggle, set up `kaggle.json` at the project root or in `%USERPROFILE%/.kaggle/`.
 
-## Endpoints da API
+## API Endpoints
 
 - `GET /`:
-	- status básico da API
+	- basic API status
 - `GET /api/v1/health`:
-	- healthcheck
+	- health check
 - `GET /api/v1/models`:
-	- lista de modelos registrados
+	- list of registered models
 - `POST /api/v1/predict/land-use-classifier`:
-	- classificação de uso do solo
+	- land use classification
 - `POST /api/v1/predict/ship-detector`:
-	- inferência de detecção de navios (rota genérica)
+	- ship detection inference (generic route)
 - `POST /api/v1/detect/ship-detector`:
-	- inferência dedicada de detecção de navios
+	- dedicated ship detection inference
 - `GET /api/v1/predict/recent`:
-	- histórico recente de inferências
+	- recent inference history
 
 Swagger UI:
 
@@ -196,19 +193,28 @@ Swagger UI:
 
 ## Dashboard (Streamlit + Machine Learning)
 
-O dashboard possui 4 abas:
+The dashboard has 4 tabs:
 
-1. `Uso do solo`:
-	 - upload de imagem
-	 - classe + confiança + probabilidades
-2. `Navios`:
-	 - upload de imagem
-	 - bounding boxes, contagem e alerta
-3. `Modelos`:
-	 - modelos registrados no registry da API
-4. `Historico`:
-	 - últimas inferências persistidas no SQLite
+1. `Land Use`:
+	 - image upload
+	 - class + confidence + probabilities
+2. `Ships`:
+	 - image upload
+	 - bounding boxes, count and alert
+3. `Models`:
+	 - models registered in the API registry
+4. `History`:
+	 - latest inferences persisted in SQLite
 
-## Licença
+## Note on Notebook Outputs
 
-<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1"><p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/"><a property="dct:title" rel="cc:attributionURL" href="https://github.com/agodoi/template">MODELO GIT FIAP</a> por <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://fiap.com.br">Fiap</a> está licenciado sobre <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">Attribution 4.0 International</a>.</p>
+The notebook code and markdown are in English, but the cell outputs currently shown (prints, tables, plots) come from the last run of the older Portuguese version of the notebooks. Re-run the notebooks end to end to get outputs that match the current English code.
+
+## Release History
+
+* 0.1.0 - 31/08/2026
+	* Initial version with land use classification, ship detection, FastAPI service and Streamlit dashboard.
+
+## License
+
+<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1"><p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/"><a property="dct:title" rel="cc:attributionURL" href="https://github.com/agodoi/template">FIAP GIT MODEL</a> by <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://fiap.com.br">Fiap</a> is licensed under <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">Attribution 4.0 International</a>.</p>

@@ -17,17 +17,17 @@ async def run_inference(model_key: str, file: UploadFile, expected_task_type: st
     if expected_task_type is not None and registration.task_type != expected_task_type:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Modelo {model_key} nao e do tipo {expected_task_type}.",
+            detail=f"Model {model_key} is not of type {expected_task_type}.",
         )
 
     payload = await file.read()
     if not payload:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Arquivo vazio.")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Empty file.")
 
     if not hasattr(registration.service, "predict_bytes"):
         raise HTTPException(
             status_code=status.HTTP_501_NOT_IMPLEMENTED,
-            detail=f"Modelo {model_key} ainda nao esta disponivel para inferencia.",
+            detail=f"Model {model_key} is not yet available for inference.",
         )
 
     result = registration.service.predict_bytes(payload, file.filename or "upload.bin")
@@ -38,7 +38,7 @@ async def run_inference(model_key: str, file: UploadFile, expected_task_type: st
         predicted_class = "ship" if result.ship_count > 0 else "no_ship"
         confidence = max((box.confidence for box in result.detections), default=0.0)
     else:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Resultado de inferencia invalido.")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Invalid inference result.")
 
     record = PredictionRecord(
         timestamp=datetime.utcnow(),

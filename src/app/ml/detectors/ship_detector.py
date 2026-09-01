@@ -41,8 +41,8 @@ class ShipDetector:
         model_path = self._resolve_model_path()
         if model_path is None:
             raise FileNotFoundError(
-                f"Modelo de deteccao nao encontrado em {self.model_dir}. "
-                "Treine o notebook e salve o best.pt nessa estrutura."
+                f"Detection model not found at {self.model_dir}. "
+                "Train the notebook and save best.pt in that structure."
             )
 
         if self._model is None:
@@ -80,7 +80,7 @@ class ShipDetector:
             )
 
         ship_count = len(boxes)
-        alert = "alta_concentracao" if ship_count >= SHIP_ALERT_THRESHOLD else "normal"
+        alert = "high_concentration" if ship_count >= SHIP_ALERT_THRESHOLD else "normal"
 
         return DetectionResult(
             model_key="ship-detector",

@@ -17,12 +17,12 @@ SUPPORTED_TYPES = ["tif", "tiff", "png", "jpg", "jpeg", "bmp", "webp"]
 
 st.set_page_config(page_title="Geospatial ML", layout="wide")
 st.title("Geospatial ML Control Panel")
-st.caption("POC para classificacao de uso do solo e deteccao de navios integrada por API.")
+st.caption("POC for land use classification and ship detection integrated through an API.")
 
 with st.sidebar:
     st.header("API")
     api_base_url = st.text_input("Base URL", value=API_BASE_URL)
-    st.caption("Suba a API FastAPI antes de usar a interface.")
+    st.caption("Start the FastAPI service before using the interface.")
 
 
 def fetch_json(url: str) -> tuple[bool, object]:
@@ -36,7 +36,7 @@ def fetch_json(url: str) -> tuple[bool, object]:
 
 ok, models_payload = fetch_json(f"{api_base_url}/models")
 if not ok:
-    st.error(f"Nao foi possivel acessar a API: {models_payload}")
+    st.error(f"Could not reach the API: {models_payload}")
     st.stop()
 
 models_df = pd.DataFrame(models_payload)
@@ -65,7 +65,7 @@ def file_to_image(uploaded_file) -> Image.Image:
         elif array.ndim == 3 and array.shape[0] in (3, 4, 13) and array.shape[-1] not in (3, 4, 13):
             array = np.transpose(array, (1, 2, 0))
         elif array.ndim != 3:
-            raise ValueError(f"Formato TIFF nao suportado para preview: {array.shape}")
+            raise ValueError(f"Unsupported TIFF format for preview: {array.shape}")
 
         channels = array.shape[-1]
         if channels >= 13:
@@ -75,7 +75,7 @@ def file_to_image(uploaded_file) -> Image.Image:
         elif channels == 1:
             array = np.repeat(array, 3, axis=-1)
         elif channels != 3:
-            raise ValueError(f"Numero de canais nao suportado para preview: {channels}")
+            raise ValueError(f"Unsupported number of channels for preview: {channels}")
 
         array = array.astype(np.float32)
         min_val = float(array.min())
@@ -108,13 +108,13 @@ def render_detections(uploaded_file, detections: list[dict[str, object]]) -> Ima
     return image
 
 
-tabs = st.tabs(["Uso do solo", "Navios", "Modelos", "Historico"])
+tabs = st.tabs(["Land Use", "Ships", "Models", "History"])
 
 with tabs[0]:
-    st.subheader("Classificacao de uso do solo")
+    st.subheader("Land use classification")
     preview_width = 560
     uploaded_file = st.file_uploader(
-        "Envie uma imagem para classificacao",
+        "Upload an image for classification",
         type=SUPPORTED_TYPES,
         accept_multiple_files=False,
         key="land_use_uploader",
@@ -123,35 +123,35 @@ with tabs[0]:
     if uploaded_file is not None:
         try:
             land_use_preview = file_to_image(uploaded_file)
-            st.image(land_use_preview, caption="Imagem enviada", width=preview_width)
+            st.image(land_use_preview, caption="Uploaded image", width=preview_width)
         except Exception as exc:
-            st.warning(f"Nao foi possivel gerar preview da imagem: {exc}")
-        if st.button("Executar inferencia de uso do solo", type="primary"):
-            with st.spinner("Enviando imagem para a API..."):
+            st.warning(f"Could not generate image preview: {exc}")
+        if st.button("Run land use inference", type="primary"):
+            with st.spinner("Sending image to the API..."):
                 ok_pred, payload = post_file(f"{api_base_url}/predict/{LAND_USE_MODEL_KEY}", uploaded_file)
                 if not ok_pred:
-                    st.error(f"Falha na inferencia: {payload}")
+                    st.error(f"Inference failed: {payload}")
                 else:
                     result = payload["result"]
-                    st.success("Inferencia concluida.")
+                    st.success("Inference complete.")
                     metric_col1, metric_col2 = st.columns(2)
-                    metric_col1.metric("Classe prevista", result["predicted_class"])
-                    metric_col2.metric("Confianca", f"{result['confidence'] * 100:.2f}%")
+                    metric_col1.metric("Predicted class", result["predicted_class"])
+                    metric_col2.metric("Confidence", f"{result['confidence'] * 100:.2f}%")
 
                     probs_df = pd.DataFrame(
                         {
-                            "classe": list(result["probabilities"].keys()),
-                            "probabilidade": list(result["probabilities"].values()),
+                            "class": list(result["probabilities"].keys()),
+                            "probability": list(result["probabilities"].values()),
                         }
-                    ).sort_values("probabilidade", ascending=False)
-                    st.bar_chart(probs_df.set_index("classe"))
+                    ).sort_values("probability", ascending=False)
+                    st.bar_chart(probs_df.set_index("class"))
                     st.dataframe(probs_df, use_container_width=True)
 
 with tabs[1]:
-    st.subheader("Deteccao de navios")
+    st.subheader("Ship detection")
     preview_width = 560
     ship_file = st.file_uploader(
-        "Envie uma imagem para detectar navios",
+        "Upload an image to detect ships",
         type=SUPPORTED_TYPES,
         accept_multiple_files=False,
         key="ship_uploader",
@@ -160,45 +160,45 @@ with tabs[1]:
     if ship_file is not None:
         try:
             ship_preview = file_to_image(ship_file)
-            st.image(ship_preview, caption="Imagem enviada", width=preview_width)
+            st.image(ship_preview, caption="Uploaded image", width=preview_width)
         except Exception as exc:
-            st.warning(f"Nao foi possivel gerar preview da imagem: {exc}")
-        if st.button("Executar deteccao de navios", type="primary"):
-            with st.spinner("Enviando imagem para a API..."):
+            st.warning(f"Could not generate image preview: {exc}")
+        if st.button("Run ship detection", type="primary"):
+            with st.spinner("Sending image to the API..."):
                 ok_pred, payload = post_file(f"{api_base_url}/detect/{SHIP_MODEL_KEY}", ship_file)
                 if not ok_pred:
-                    st.error(f"Falha na deteccao: {payload}")
+                    st.error(f"Detection failed: {payload}")
                 else:
                     result = payload["result"]
                     detections = result["detections"]
-                    st.success("Deteccao concluida.")
+                    st.success("Detection complete.")
 
                     metric_col1, metric_col2 = st.columns(2)
-                    metric_col1.metric("Navios detectados", result["ship_count"])
-                    metric_col2.metric("Alerta", result["alert"])
+                    metric_col1.metric("Ships detected", result["ship_count"])
+                    metric_col2.metric("Alert", result["alert"])
 
                     if detections:
                         rendered = render_detections(ship_file, detections)
-                        st.image(rendered, caption="Deteccao com bounding boxes", width=preview_width)
+                        st.image(rendered, caption="Detection with bounding boxes", width=preview_width)
 
                         det_df = pd.DataFrame(detections)
                         st.dataframe(det_df, use_container_width=True)
                     else:
-                        st.info("Nenhum navio foi detectado nesta imagem.")
+                        st.info("No ship was detected in this image.")
 
 with tabs[2]:
-    st.subheader("Modelos registrados")
+    st.subheader("Registered models")
     st.dataframe(models_df, use_container_width=True)
-    st.caption("O registry ja inclui classificacao de uso do solo e deteccao de navios.")
+    st.caption("The registry already includes land use classification and ship detection.")
 
 with tabs[3]:
     ok_recent, recent_payload = fetch_json(f"{api_base_url}/predict/recent")
-    st.subheader("Inferencias recentes")
+    st.subheader("Recent inferences")
     if ok_recent:
         recent_df = pd.DataFrame(recent_payload)
         if recent_df.empty:
-            st.info("Nenhuma inferencia registrada ainda.")
+            st.info("No inference recorded yet.")
         else:
             st.dataframe(recent_df, use_container_width=True)
     else:
-        st.warning(f"Nao foi possivel carregar historico: {recent_payload}")
+        st.warning(f"Could not load history: {recent_payload}")

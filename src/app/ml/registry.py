@@ -26,7 +26,7 @@ class ModelRegistry:
 
     def get(self, key: str) -> ModelRegistration:
         if key not in self._models:
-            raise KeyError(f"Modelo nao registrado: {key}")
+            raise KeyError(f"Model not registered: {key}")
         return self._models[key]
 
     def list_models(self) -> list[ModelInfo]:
@@ -51,7 +51,7 @@ registry.register(
         key="land-use-classifier",
         task_type="classification",
         display_name="Land Use Classifier",
-        description="Classificacao de uso do solo com EuroSAT MS.",
+        description="Land use classification with EuroSAT MS.",
         service=LandUseClassifier(),
     )
 )
@@ -60,7 +60,7 @@ registry.register(
         key="ship-detector",
         task_type="detection",
         display_name="Ship Detector",
-        description="Detector de navios em imagens espaciais com YOLOv8.",
+        description="Ship detection in orbital images with YOLOv8.",
         service=ShipDetector(),
     )
 )
